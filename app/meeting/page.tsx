@@ -18,6 +18,7 @@ import {
 import type { MeetingAnalysisResponse } from "@/types";
 import { MOCK_CUSTOMERS, MOCK_MEETINGS } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { shareToLine, buildMeetingLineText } from "@/lib/utils/lineShare";
 
 const priorityColor: Record<string, string> = {
   high: "bg-red-100 text-red-700 border-red-200",
@@ -169,6 +170,30 @@ export default function MeetingPage() {
                   <CardTitle className="text-xs font-semibold text-slate-700 flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-blue-500" />
                     商談サマリー
+                    <Button
+                      size="sm"
+                      className="ml-auto text-xs h-6 px-2.5 gap-1.5 bg-[#06C755] hover:bg-[#05b34c] text-white border-0"
+                      onClick={() => {
+                        const customer = MOCK_CUSTOMERS.find((c) => c.id === customerId);
+                        shareToLine(buildMeetingLineText({
+                          customerName: customer
+                            ? `${customer.chainName} ${customer.storeName}`
+                            : "顧客不明",
+                          summary: analysis.summary,
+                          sentiment: analysis.sentiment,
+                          actionItems: analysis.actionItems,
+                          promisedMaterials: analysis.promisedMaterials,
+                          nextVisitTasks: analysis.nextVisitTasks,
+                          keyInsights: analysis.keyInsights,
+                          buyerTendency: analysis.buyerTendency,
+                        }));
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.477 2 2 6.145 2 11.243c0 3.559 2.159 6.67 5.37 8.438.235.13.32.437.19.675l-.492.984c-.148.296.1.624.418.527 4.61-1.39 7.994-5.13 7.994-9.624C15.48 6.145 11.003 2 6.48 2H12z" />
+                      </svg>
+                      LINEで送る
+                    </Button>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-5 pb-4">

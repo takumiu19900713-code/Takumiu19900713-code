@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { ProposalResponse, ProductCategory, StrategyMode } from "@/types";
 import { MOCK_CUSTOMERS, MOCK_STRATEGY } from "@/lib/mock-data";
+import { shareToLine, buildProposalLineText } from "@/lib/utils/lineShare";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES: { value: ProductCategory; label: string; emoji: string }[] = [
@@ -185,7 +186,7 @@ export default function ProposalPage() {
                       <h2 className="text-base font-bold text-slate-900">{proposal.title}</h2>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
-                      <Button variant="outline" size="sm" className="text-xs h-7 gap-1">
+                      <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={generate}>
                         <RefreshCw className="w-3 h-3" />再生成
                       </Button>
                       <Button variant="outline" size="sm" className="text-xs h-7 gap-1">
@@ -193,6 +194,33 @@ export default function ProposalPage() {
                       </Button>
                       <Button variant="outline" size="sm" className="text-xs h-7 gap-1">
                         <Share2 className="w-3 h-3" />上長共有
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="text-xs h-7 gap-1.5 bg-[#06C755] hover:bg-[#05b34c] text-white border-0"
+                        onClick={() => {
+                          if (!proposal || !customer) return;
+                          shareToLine(buildProposalLineText({
+                            title: proposal.title,
+                            customerName: `${customer.chainName} ${customer.storeName}`,
+                            buyerName: customer.buyerName,
+                            executiveSummary: proposal.executiveSummary,
+                            products: proposal.recommendedProducts.map((rp) => ({
+                              name: rp.product.name,
+                              reason: rp.reason,
+                              marginPercent: rp.product.marginPercent,
+                            })),
+                            talkTrack: proposal.talkTrack,
+                            campaignTies: proposal.campaignTies,
+                            nextVisitMaterials: proposal.nextVisitMaterials,
+                            nextActions: proposal.nextActions,
+                          }));
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M12 2C6.477 2 2 6.145 2 11.243c0 3.559 2.159 6.67 5.37 8.438.235.13.32.437.19.675l-.492.984c-.148.296.1.624.418.527 4.61-1.39 7.994-5.13 7.994-9.624C15.48 6.145 11.003 2 6.48 2H12zm0 0C17.523 2 22 6.145 22 11.243c0 5.097-4.477 9.243-10 9.243-1.424 0-2.781-.29-4.01-.815" />
+                        </svg>
+                        LINEで送る
                       </Button>
                     </div>
                   </div>
